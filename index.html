@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="שעות עבודה" />
+  <title>שעות עבודה</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --muted: #6e6e73;
+      --border: #e5e5ea;
+      --blue: #007aff;
+      --green: #34c759;
+      --red: #ff3b30;
+      --orange: #ff9500;
+      --purple: #5856d6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --text: #f2f2f7;
+        --muted: #98989d;
+        --border: #2c2c2e;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 36px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 440px; margin: 0 auto; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .title { font-size: 24px; font-weight: 700; margin: 0; }
+    .file-badge {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .date-nav {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .date-center { text-align: center; flex: 1; cursor: pointer; }
+    .date-main { font-size: 17px; font-weight: 600; }
+    .date-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .note-pill {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 14px;
+      color: var(--text);
+      text-align: center;
+      display: none;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sub { font-size: 12px; font-weight: 400; opacity: 0.9; }
+    .btn-hero {
+      background: linear-gradient(135deg, #007aff, #005ecb);
+      padding: 20px 16px;
+      font-size: 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
+    }
+    .btn-hero.clock-in {
+      background: linear-gradient(135deg, #34c759, #249e43);
+      box-shadow: 0 4px 12px rgba(52, 199, 89, 0.28);
+    }
+    .btn-hero.clock-out {
+      background: linear-gradient(135deg, #ff3b30, #d62d22);
+      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.28);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .btn-std { background: var(--green); }
+    .btn-five { background: var(--orange); }
+    .btn-soft {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px;
+      font-size: 15px;
+    }
+    .toggle-custom {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--blue);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px;
+      cursor: pointer;
+    }
+    .custom-panel { display: none; margin-top: 8px; }
+    .custom-panel.open { display: block; }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 13px; color: var(--muted); }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+    }
+    .btn-save { background: var(--purple); margin-top: 4px; }
+    .denied { text-align: center; padding: 60px 20px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+      transform: translateX(-50%) translateY(90px);
+      background: #1c1c1e;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.err { background: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="container" id="app" style="display:none;">
+    <div class="header">
+      <h1 class="title">⏱️ שעות עבודה</h1>
+      <span class="file-badge" id="fileBadge">פורמט אוטומטי</span>
+    </div>
+
+    <div class="card">
+      <div class="date-bar">
+        <button class="date-nav" onclick="shiftDate(-1)" aria-label="יום קודם">›</button>
+        <div class="date-center" onclick="goToday()" title="חזור להיום">
+          <div class="date-main" id="dateDisplay"></div>
+          <div class="date-sub" id="statusSub">טוען מהקובץ...</div>
+        </div>
+        <button class="date-nav" onclick="shiftDate(1)" aria-label="יום הבא">‹</button>
+      </div>
+
+      <div class="status-grid">
+        <div>
+          <div class="stat-label">התחלה</div>
+          <div class="stat-val" id="valStart">—</div>
+        </div>
+        <div>
+          <div class="stat-label">סיום</div>
+          <div class="stat-val" id="valEnd">—</div>
+        </div>
+        <div>
+          <div class="stat-label">הפסקה</div>
+          <div class="stat-val" id="valBreak">—</div>
+        </div>
+      </div>
+      <div class="note-pill" id="valNote"></div>
+    </div>
+
+    <button class="btn btn-hero" id="btnHero" onclick="sendAction({ action: 'toggle' })">
+      <span id="heroText">⏱️ התחלה / סיום עכשיו</span>
+      <span class="btn-sub" id="heroSub">רושם את השעה הנוכחית אוטומטית</span>
+    </button>
+
+    <div class="grid-2">
+      <button class="btn btn-std" onclick="sendAction({ action: 'preset', start: '09:00', end: '18:00', breakMin: 40, label: 'יום רגיל 09:00–18:00' })">
+        <span>✅ יום רגיל</span>
+        <span class="btn-sub">09:00–18:00 (40 דק׳)</span>
+      </button>
+      <button class="btn btn-five" onclick="sendAction({ action: 'preset', start: '09:00', end: '17:00', breakMin: 40, note: 'עד חמש', label: 'עד חמש 09:00–17:00' })">
+        <span>🕔 עד חמש</span>
+        <span class="btn-sub">09:00–17:00</span>
+      </button>
+    </div>
+
+    <div class="grid-2">
+      <button class="btn btn-soft" onclick="sendAction({ action: 'dayOff', note: 'חולה' })">🤒 חולה</button>
+      <button class="btn btn-soft" onclick="sendAction({ action: 'dayOff', note: 'חופש' })">🌴 יום חופש</button>
+    </div>
+
+    <div class="card">
+      <button class="toggle-custom" onclick="toggleCustom()">✏️ עריכה ידנית / הערה</button>
+      <div class="custom-panel" id="customPanel">
+        <div class="field-row">
+          <div class="field">
+            <label for="inStart">התחלה</label>
+            <input type="time" id="inStart" />
+          </div>
+          <div class="field">
+            <label for="inEnd">סיום</label>
+            <input type="time" id="inEnd" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="inBreak">הפסקה (בדקות)</label>
+          <input type="text" inputmode="numeric" id="inBreak" placeholder="40" />
+        </div>
+        <div class="field">
+          <label for="inNote">הערה</label>
+          <input type="text" id="inNote" placeholder="למשל: חצי יום, רופא, שעה נוספת..." />
+        </div>
+        <button class="btn btn-save" onclick="saveCustom()">💾 שמור שינויים</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="denied" id="denied" style="display:none;">
+    <h2>⛔ אין גישה</h2>
+    <p>יש לפתוח דרך הקישור הפרטי שלך.</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyf5ueIgL6srSNz7DOS_dXhJ0rUKsgvsGJVHf19KzDU-54_GYOOx-X5Oe8j2Qt0DCXfAQ/exec';
+    const HEB_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+
+    function getSecretKey() {
+      const qs = new URLSearchParams(window.location.search);
+      const hs = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      const k = qs.get('k') || hs.get('k');
+      if (k) {
+        try { localStorage.setItem('work_hours_key', k); } catch (_) {}
+        return k;
+      }
+      try { return localStorage.getItem('work_hours_key') || ''; } catch (_) { return ''; }
+    }
+
+    const SECRET_KEY = getSecretKey();
+    let currentDate = new Date();
+    let busy = false;
+
+    async function callApi(body) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('שגיאת שרת (' + res.status + ')');
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'שגיאה לא ידועה');
+      return data;
+    }
+
+    function toIso(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatHebDate(d) {
+      const todayIso = toIso(new Date());
+      const iso = toIso(d);
+      const dayName = 'יום ' + HEB_DAYS[d.getDay()];
+      const ddmm = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+      return iso === todayIso ? `היום • ${dayName} (${ddmm})` : `${dayName} • ${ddmm}`;
+    }
+
+    function shiftDate(delta) {
+      if (busy) return;
+      currentDate.setDate(currentDate.getDate() + delta);
+      refreshStatus();
+    }
+
+    function goToday() {
+      if (busy) return;
+      currentDate = new Date();
+      refreshStatus();
+    }
+
+    function toggleCustom() {
+      document.getElementById('customPanel').classList.toggle('open');
+    }
+
+    function setButtonsDisabled(flag) {
+      busy = flag;
+      document.querySelectorAll('button').forEach(b => (b.disabled = flag));
+    }
+
+    function showToast(msg, isErr) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.className = 'toast';
+      }, 3200);
+    }
+
+    function renderStatus(res) {
+      document.getElementById('dateDisplay').textContent = formatHebDate(currentDate);
+      if (res && res.fileName) {
+        document.getElementById('fileBadge').textContent = res.fileName;
+      }
+      if (!res || !res.found) {
+        document.getElementById('statusSub').textContent = 'התאריך לא נמצא בקובץ';
+        document.getElementById('valStart').textContent = '—';
+        document.getElementById('valEnd').textContent = '—';
+        document.getElementById('valBreak').textContent = '—';
+        document.getElementById('valNote').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('statusSub').textContent = res.tabName ? 'גיליון: ' + res.tabName : 'מעודכן';
+      document.getElementById('valStart').textContent = res.start || '—';
+      document.getElementById('valEnd').textContent = res.end || '—';
+      document.getElementById('valBreak').textContent = res.breakMin || '—';
+
+      const noteEl = document.getElementById('valNote');
+      if (res.note) {
+        noteEl.textContent = '📝 ' + res.note;
+        noteEl.style.display = 'block';
+      } else {
+        noteEl.style.display = 'none';
+      }
+
+      document.getElementById('inStart').value = res.start || '';
+      document.getElementById('inEnd').value = res.end || '';
+      document.getElementById('inBreak').value = res.breakMin || '40';
+      document.getElementById('inNote').value = res.note || '';
+
+      const hero = document.getElementById('btnHero');
+      const heroText = document.getElementById('heroText');
+      const heroSub = document.getElementById('heroSub');
+      hero.classList.remove('clock-in', 'clock-out');
+      if (!res.start) {
+        hero.classList.add('clock-in');
+        heroText.textContent = '🟢 התחלת עבודה (עכשיו)';
+        heroSub.textContent = 'ירשום את השעה הנוכחית + 40 דק׳ הפסקה';
+      } else if (!res.end) {
+        hero.classList.add('clock-out');
+        heroText.textContent = '🔴 סיום עבודה (עכשיו)';
+        heroSub.textContent = 'התחלת ב-' + res.start + ' — לחץ לרישום סיום';
+      } else {
+        heroText.textContent = '🔄 עדכן שעת סיום (עכשיו)';
+        heroSub.textContent = 'כרגע רשום ' + res.start + '–' + res.end;
+      }
+    }
+
+    async function refreshStatus() {
+      document.getElementById('dateDisplay').textContent = formatHebDate(currentDate);
+      document.getElementById('statusSub').textContent = 'טוען מהקובץ...';
+      try {
+        const res = await callApi({ key: SECRET_KEY, fn: 'getDayStatus', date: toIso(currentDate) });
+        renderStatus(res);
+      } catch (err) {
+        document.getElementById('statusSub').textContent = 'שגיאה בטעינה';
+        showToast('❌ ' + (err.message || err), true);
+      }
+    }
+
+    async function sendAction(payload) {
+      if (busy) return;
+      payload.date = toIso(currentDate);
+      setButtonsDisabled(true);
+      document.getElementById('statusSub').textContent = 'שומר בקובץ האקסל...';
+      try {
+        const res = await callApi({ key: SECRET_KEY, fn: 'logHours', payload });
+        setButtonsDisabled(false);
+        renderStatus(res);
+        showToast(res.message || '✅ נשמר!', false);
+      } catch (err) {
+        setButtonsDisabled(false);
+        document.getElementById('statusSub').textContent = 'שגיאה בשמירה';
+        showToast('❌ ' + (err.message || err), true);
+      }
+    }
+
+    function saveCustom() {
+      sendAction({
+        action: 'custom',
+        start: document.getElementById('inStart').value,
+        end: document.getElementById('inEnd').value,
+        breakMin: document.getElementById('inBreak').value,
+        note: document.getElementById('inNote').value
+      });
+    }
+
+    if (!SECRET_KEY) {
+      document.getElementById('denied').style.display = 'block';
+    } else {
+      document.getElementById('app').style.display = 'block';
+      refreshStatus();
+    }
+  </script>
+</body>
+</html>
